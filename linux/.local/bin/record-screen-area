@@ -19,9 +19,15 @@ wf-recorder \
     -p profile=high \
     -p level=4.1 \
     --file ~/Downloads/"$filename"
+status=$?
 
 # Recording stopped (by on-click sending SIGINT to wf-recorder)
-rm /tmp/waybar-recording
+rm -f /tmp/waybar-recording
 pkill -SIGRTMIN+9 waybar   # wake again → empty output → module hides
 
-notify-send "Saved to: $filename"
+if (( status == 0 )); then
+    notify-send "Saved to: $filename"
+else
+    notify-send -u critical "Recording failed" "wf-recorder exited with status $status"
+    exit "$status"
+fi
