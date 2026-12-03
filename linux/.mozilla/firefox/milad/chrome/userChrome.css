@@ -325,41 +325,99 @@ browser#sidebar {
         padding: 0 0.8rem !important;
     }
 
-    /* Pinned tabs — 4-column grid of icon pills.
+    /* Pinned tabs — fixed-size square pills, fixed spacing, left-aligned.
      *
-     * `minmax(25%, 1fr)` forces exactly 4 cols regardless of sidebar width
-     * (`repeat(4, 1fr)` was getting ignored on this ::part — the default
-     * `auto-fit` rule kept winning).
+     * `::part(items-wrapper)` rules from userChrome.css don't take effect,
+     * so Firefox's own grid always applies:
+     *   grid-template-columns: repeat(auto-fit, minmax(--tab-pinned-min-width, auto));
+     *   grid-auto-rows: --tab-height-with-margin-padding;
+     *   padding-inline: --tab-container-margin-inline-pinned-expanded;
+     * We steer it purely through those variables, plus tab padding (light DOM)
+     * for spacing: each cell is `--pin-size + 2 * --pin-pad`.
      *
-     * Gaps: `gap` / `column-gap` are silently dropped on this ::part, so the
-     * horizontal gap is created via tab `padding-inline` instead (3px each
-     * side = 6px between pills). Wrapper `padding-inline` is `0.4rem - 3px`
-     * so the first pill's left edge still lands at `0.4rem`, matching the
-     * normal-tab `.tab-background` inset.
+     * `auto-fit` collapses empty tracks and stretches the rest to fill the
+     * width, so with only a few pinned tabs the pills spread out. To prevent
+     * that, cap the container's width to exactly N cells when there are
+     * N (< a full row) pinned tabs, and to a whole number of cells for full
+     * rows — leftover sidebar width stays empty on the right. The +1px
+     * absorbs subpixel rounding.
      *
-     * Default `#tabbrowser-tabs` has `grid-gap: --space-small` (~8px) which
-     * leaves a visible gap between the pinned and normal sections — clamp to
-     * 4px and zero scrollbox padding to tighten that boundary. */
+     * Wrapper padding is `0.4rem - --pin-pad` so the first pill's left edge
+     * lands at `0.4rem`, matching normal-tab `.tab-background`. */
     #pinned-tabs-container {
+        --pin-size: 32px;
+        --pin-pad: 3px;
+        --pin-cell: calc(var(--pin-size) + 2 * var(--pin-pad));
+        --pin-wrap-pad: calc(0.4rem - var(--pin-pad));
+        --tab-height-with-margin-padding: var(--pin-cell) !important;
+        --tab-pinned-min-width: var(--pin-cell) !important;
+        --tab-container-margin-inline-pinned-expanded: var(--pin-wrap-pad) !important;
         height: unset !important;
     }
 
-    #pinned-tabs-container[orient="vertical"]::part(items-wrapper) {
-        display: grid !important;
-        grid-template-columns: repeat(auto-fit, minmax(25%, 1fr)) !important;
-        grid-auto-rows: var(--tab-pinned-expanded-background-width) !important;
-        row-gap: 4px !important;
-        align-content: start !important;
-        padding-inline: calc(0.4rem - 3px) !important;
+    /* Full rows: cap to the largest whole number of cells that fits the
+     * sidebar (`#vertical-tabs` is a size container, so 100cqw = its width),
+     * so there's no leftover for `auto-fit` to spread between columns. */
+    #pinned-tabs-container[orient="vertical"] {
+        --pin-row-cap: calc(round(down, 100cqw - 2 * var(--pin-wrap-pad), var(--pin-cell)) + 2 * var(--pin-wrap-pad));
+        max-width: var(--pin-row-cap) !important;
+    }
+
+    /* Fewer tabs than a row: cap to exactly N cells. Descending order —
+     * several match at once (fewer than 5 tabs also means fewer than 6, ...),
+     * so the tightest cap must come last. */
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(13 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(12 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(12 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(11 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(11 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(10 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(10 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(9 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(9 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(8 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(8 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(7 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(7 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(6 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(6 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(5 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(5 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(4 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(4 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(3 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(3 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(2 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+    }
+    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(2 of .tabbrowser-tab))) {
+        max-width: min(var(--pin-row-cap), calc(1 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
     }
 
     #pinned-tabs-container[orient="vertical"] .tabbrowser-tab {
-        height: var(--tab-pinned-expanded-background-width) !important;
-        width: auto !important;
+        height: var(--pin-cell) !important;
+        width: var(--pin-cell) !important;
         min-width: 0 !important;
-        padding-inline: 3px !important;
-        padding-block: 0 !important;
-        flex: unset !important;
+        min-height: 0 !important;
+        max-width: none !important;
+        padding: var(--pin-pad) !important;
+        margin: 0 !important;
+        flex: none !important;
+    }
+
+    #pinned-tabs-container[orient="vertical"] .tab-stack,
+    #pinned-tabs-container[orient="vertical"] .tab-content {
+        min-height: 0 !important;
+        height: 100% !important;
     }
 
     #pinned-tabs-container .tab-content {
