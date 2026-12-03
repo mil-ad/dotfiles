@@ -1,7 +1,7 @@
 [user]
     name = Milad Alizadeh
     email = git@mil.ad
-    signingkey = ~/.ssh/google_compute_engine.pub
+    signingkey = ~/.ssh/id_ed25519.pub
 [color]
     ui = auto
 [core]
