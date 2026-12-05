@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Refreshes the GitHub caches consumed by open-github-pr-or-issue and
-# open-github-repo. Auth and pagination are handled by the gh CLI.
+# Refreshes the GitHub caches consumed by open-github.
+# Auth and pagination are handled by the gh CLI.
 #
 # The PR/issue and repos fetches hit different endpoints, so they run
 # concurrently. The three PR/issue searches run sequentially, and every call uses
