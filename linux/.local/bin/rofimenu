@@ -1,11 +1,44 @@
 #!/usr/bin/env bash
 
-if [[ "$@" =~ "-p" ]]; then
-    prompt_arg=()
-else
-    prompt_arg=(-theme-str 'prompt { enabled: false; }')
+# Opinionated `rofi -dmenu` wrapper used by all my menus.
+#
+# Usage: rofimenu [wrapper options] [--] [rofi options]
+#
+# Wrapper options use a double dash (rofi's own are single-dash) and must come
+# first; parsing stops at the first argument that isn't one, or at an explicit
+# `--`. Everything after that is passed to rofi untouched.
+#
+#   --stream   Show the window immediately and add rows as they arrive, instead
+#              of the default (-sync): read all input first, then draw the full
+#              list in the first frame. The default is ~80ms faster for input
+#              that's ready straight away (files, caches, jq); use --stream for
+#              slow or never-ending producers, where you'd rather see partial
+#              results than wait for the window. -sync is also skipped when
+#              stdin is a terminal, so a prompt-only menu run from a shell
+#              doesn't sit waiting for EOF.
+
+stream=false
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --stream) stream=true; shift ;;
+        --)       shift; break ;;
+        --*)      echo "rofimenu: unknown option '$1'" >&2; exit 2 ;;
+        *)        break ;;
+    esac
+done
+
+sync_arg=()
+if ! $stream && [ ! -t 0 ]; then
+    sync_arg=(-sync)
 fi
+
+# Hide the prompt unless the caller passes -p (checked as a whole argument, so a
+# value that merely contains "-p" doesn't count).
+prompt_arg=(-theme-str 'prompt { enabled: false; }')
+for arg in "$@"; do
+    [ "$arg" = "-p" ] && prompt_arg=() && break
+done
 
 # exec so the PID callers see (e.g. `$!` when backgrounded) is rofi itself, not
 # this wrapper — otherwise killing the wrapper would orphan rofi.
-exec rofi -dmenu -i -matching fuzzy -sort -sorting-method fzf-v2 "${prompt_arg[@]}" "$@" -
+exec rofi -dmenu -i -matching fuzzy -sort -sorting-method fzf-v2 "${sync_arg[@]}" "${prompt_arg[@]}" "$@" -

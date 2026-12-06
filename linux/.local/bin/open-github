@@ -114,13 +114,11 @@ function load_mode {
 # the row index straight into the `rows` array; we feed rofi only the display
 # column (cut -f2-). Every mode shares one look (markup rows, 75% width) so the
 # window doesn't jump around when cycling. Passing -p also flips the rofimenu
-# wrapper into showing the prompt (it's hidden by default). -sync makes rofi
-# read all rows before drawing, so the list appears complete in the first frame
-# instead of an empty window followed by a redraw ~100ms later.
+# wrapper into showing the prompt (it's hidden by default).
 while true; do
     load_mode "${modes[$mode_idx]}"
     selected_idx=$({ [ ${#rows[@]} -gt 0 ] && printf '%s\n' "${rows[@]}"; } | cut -f2- \
-        | rofimenu -format i -markup-rows -sync \
+        | rofimenu -format i -markup-rows \
             -kb-custom-1 'Control+r' \
             -kb-element-next '' -kb-custom-2 'Tab' \
             -p "$label" \
