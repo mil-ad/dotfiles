@@ -92,3 +92,4 @@ alias new-presentation='uvx cookiecutter git@github.com:mil-ad/marp-template.git
 
 alias 'dnf?=dnf search'
 alias dnfi='sudo dnf install'
+alias dnfu='sudo dnf update'
