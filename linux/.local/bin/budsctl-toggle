@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/bluetooth-devices.json"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/budsctl/devices.json"
 
 state=$(budsctl status | jq -r '.state')
 
