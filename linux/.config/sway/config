@@ -56,6 +56,6 @@ exec wl-clip-persist --clipboard regular
 exec kanshi
 exec_always kanshictl reload
 exec_always waypaper --restore
-exec_always budsctl daemon
+exec budsctl daemon
 exec_always ~/.local/bin/kill-until-dead waybar && waybar
 exec_always ~/.local/bin/kill-until-dead dunst && dunst -config ~/.config/dunst/dunstrc
