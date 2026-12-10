@@ -1,7 +1,45 @@
-@import "../../milad/chrome/userChrome.css";
+/* Minimal profile: nothing but the web page. Standalone on purpose — the
+ * main profile's userChrome.css adds frame borders/gutters around content. */
 
-#navigator-toolbox,
-#urlbar-container,
-#urlbar {
-  visibility: collapse !important;
+/* Toolbar: kept rendered (so Ctrl-L can focus the urlbar) but parked
+ * off-screen. It slides in over the page while the urlbar is focused;
+ * Esc returns focus to the page (browser.urlbar.focusContentDocumentOnEsc,
+ * on by default), which hides it again. */
+#navigator-toolbox {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10 !important;
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root:has(#urlbar[focused]) #navigator-toolbox {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Tabs and the (vertical-tabs) sidebar */
+#sidebar-container,
+#sidebar-box,
+#sidebar-splitter,
+#sidebar-launcher-splitter {
+  display: none !important;
+}
+
+/* Content fills the whole window, no frame */
+#browser,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
