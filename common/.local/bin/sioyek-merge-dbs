@@ -131,7 +131,7 @@ def merge_one(con, remote_path, verbose):
                     f"INSERT INTO main.{table} ({col_list}) "
                     f"SELECT {col_list} FROM remote.{table} "
                     "WHERE uuid IS NOT NULL "
-                    f"AND uuid NOT IN (SELECT uuid FROM main.{table}) "
+                    f"AND uuid NOT IN (SELECT uuid FROM main.{table} WHERE uuid IS NOT NULL) "
                     "AND uuid NOT IN (SELECT uuid FROM main.tombstones "
                     f"                 WHERE table_name = '{table}')"
                 )
