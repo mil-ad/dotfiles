@@ -238,6 +238,14 @@ panel {
     --panel-border-radius: var(--menu-radius) !important;
 }
 
+/* Form autocomplete popup (#PopupAutoComplete): the generic `richlistbox`
+ * rule (toolkit richlistbox.css) sets `color: fieldtext`, which pairs with
+ * Firefox's default `Field` popup background but is unreadable on our dark
+ * panel. Inherit the panel text color instead. */
+panel[type="autocomplete-richlistbox"] richlistbox {
+    color: inherit !important;
+}
+
 /* Override hover color on menu/panel toolbarbuttons */
 :is(
     panelview .toolbarbutton-1,
@@ -317,15 +325,31 @@ browser#sidebar {
     }
 
     .tab-background {
-        margin-inline: 0.4rem !important;
         border-radius: 6px !important;
     }
 
-    #tabbrowser-arrowscrollbox .tab-content {
-        padding: 0 0.8rem !important;
+    /* Spacing for the expanded strip only. In the collapsed strip Firefox
+     * centers each favicon in a fixed-width pill (keyed on
+     * `#tabbrowser-tabs:not([expanded])`), and extra margin/padding pushes
+     * the icon out of it. */
+    #tabbrowser-tabs[expanded] {
+        .tab-background {
+            margin-inline: 0.4rem !important;
+        }
+
+        #tabbrowser-arrowscrollbox .tab-content {
+            padding: 0 0.8rem !important;
+        }
     }
 
     /* Pinned tabs — fixed-size square pills, fixed spacing, left-aligned.
+     *
+     * Only in the normal expanded strip. Firefox has two other layouts we
+     * leave alone: collapsed (one column of icon pills) and expand-on-hover
+     * (one full-width column with labels, even while hover-expanded). Same
+     * scoping Firefox uses: the `sidebar.visibility` pref rather than the
+     * `[sidebar-expand-on-hover]` root attribute, which is briefly removed
+     * while toggling.
      *
      * `::part(items-wrapper)` rules from userChrome.css don't take effect,
      * so Firefox's own grid always applies:
@@ -344,91 +368,92 @@ browser#sidebar {
      *
      * Wrapper padding is `0.4rem - --pin-pad` so the first pill's left edge
      * lands at `0.4rem`, matching normal-tab `.tab-background`. */
-    #pinned-tabs-container {
-        --pin-size: 32px;
-        --pin-pad: 3px;
-        --pin-cell: calc(var(--pin-size) + 2 * var(--pin-pad));
-        --pin-wrap-pad: calc(0.4rem - var(--pin-pad));
-        --tab-height-with-margin-padding: var(--pin-cell) !important;
-        --tab-pinned-min-width: var(--pin-cell) !important;
-        --tab-container-margin-inline-pinned-expanded: var(--pin-wrap-pad) !important;
-        height: unset !important;
-    }
+    @media not -moz-pref("sidebar.visibility", "expand-on-hover") {
+        #tabbrowser-tabs[expanded] > #pinned-tabs-container[orient="vertical"] {
+            --pin-size: 32px;
+            --pin-pad: 3px;
+            --pin-cell: calc(var(--pin-size) + 2 * var(--pin-pad));
+            --pin-wrap-pad: calc(0.4rem - var(--pin-pad));
+            --tab-height-with-margin-padding: var(--pin-cell) !important;
+            --tab-pinned-min-width: var(--pin-cell) !important;
+            --tab-container-margin-inline-pinned-expanded: var(--pin-wrap-pad) !important;
+            height: unset !important;
 
-    /* Full rows: cap to the largest whole number of cells that fits the
-     * sidebar (`#vertical-tabs` is a size container, so 100cqw = its width),
-     * so there's no leftover for `auto-fit` to spread between columns. */
-    #pinned-tabs-container[orient="vertical"] {
-        --pin-row-cap: calc(round(down, 100cqw - 2 * var(--pin-wrap-pad), var(--pin-cell)) + 2 * var(--pin-wrap-pad));
-        max-width: var(--pin-row-cap) !important;
-    }
+            /* Full rows: cap to the largest whole number of cells that fits
+             * the sidebar (`#vertical-tabs` is a size container, so 100cqw =
+             * its width), so there's no leftover for `auto-fit` to spread
+             * between columns. */
+            --pin-row-cap: calc(round(down, 100cqw - 2 * var(--pin-wrap-pad), var(--pin-cell)) + 2 * var(--pin-wrap-pad));
+            max-width: var(--pin-row-cap) !important;
 
-    /* Fewer tabs than a row: cap to exactly N cells. Descending order —
-     * several match at once (fewer than 5 tabs also means fewer than 6, ...),
-     * so the tightest cap must come last. */
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(13 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(12 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(12 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(11 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(11 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(10 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(10 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(9 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(9 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(8 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(8 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(7 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(7 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(6 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(6 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(5 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(5 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(4 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(4 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(3 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(3 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(2 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
-    #pinned-tabs-container[orient="vertical"]:not(:has(.tabbrowser-tab:nth-child(2 of .tabbrowser-tab))) {
-        max-width: min(var(--pin-row-cap), calc(1 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
-    }
+            /* Fewer tabs than a row: cap to exactly N cells. Descending
+             * order — several match at once (fewer than 5 tabs also means
+             * fewer than 6, ...), so the tightest cap must come last. */
+            &:not(:has(.tabbrowser-tab:nth-child(13 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(12 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(12 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(11 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(11 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(10 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(10 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(9 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(9 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(8 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(8 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(7 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(7 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(6 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(6 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(5 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(5 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(4 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(4 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(3 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(3 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(2 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
+            &:not(:has(.tabbrowser-tab:nth-child(2 of .tabbrowser-tab))) {
+                max-width: min(var(--pin-row-cap), calc(1 * var(--pin-cell) + 2 * var(--pin-wrap-pad) + 1px)) !important;
+            }
 
-    #pinned-tabs-container[orient="vertical"] .tabbrowser-tab {
-        height: var(--pin-cell) !important;
-        width: var(--pin-cell) !important;
-        min-width: 0 !important;
-        min-height: 0 !important;
-        max-width: none !important;
-        padding: var(--pin-pad) !important;
-        margin: 0 !important;
-        flex: none !important;
-    }
+            .tabbrowser-tab {
+                height: var(--pin-cell) !important;
+                width: var(--pin-cell) !important;
+                min-width: 0 !important;
+                min-height: 0 !important;
+                max-width: none !important;
+                padding: var(--pin-pad) !important;
+                margin: 0 !important;
+                flex: none !important;
+            }
 
-    #pinned-tabs-container[orient="vertical"] .tab-stack,
-    #pinned-tabs-container[orient="vertical"] .tab-content {
-        min-height: 0 !important;
-        height: 100% !important;
-    }
+            .tab-stack,
+            .tab-content {
+                min-height: 0 !important;
+                height: 100% !important;
+            }
 
-    #pinned-tabs-container .tab-content {
-        padding: 0 !important;
-        justify-content: center !important;
-    }
+            .tab-content {
+                padding: 0 !important;
+                justify-content: center !important;
+            }
 
-    #pinned-tabs-container[orient="vertical"] .tab-background {
-        margin: 0 !important;
-        min-height: 0 !important;
-        border-radius: 6px !important;
+            .tab-background {
+                margin: 0 !important;
+                min-height: 0 !important;
+                border-radius: 6px !important;
+            }
+        }
     }
 
     #tabbrowser-tabs[orient="vertical"] {
@@ -486,5 +511,28 @@ browser#sidebar {
         min-height: unset !important;
         height: unset !important;
         padding-bottom: 7px !important;
+    }
+
+    /* Expand-on-hover: while hover-expanded the sidebar floats over the page
+     * and Firefox paints it with the toolbox background (sidebar.css), which
+     * shows through below the tab list around the tools/gear area. */
+    :root[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded] {
+        background: var(--main-custom-color) !important;
+    }
+
+    /* Auto-hide the tab sidebar once it would take more than ~28% of the
+     * window (sidebar ≈ 250px → 250 / 0.28 ≈ 900px). Media queries can't
+     * read the sidebar's width or use variables, so this is a fixed window
+     * width; adjust if the sidebar is resized much. */
+    @media (width < 900px) {
+        #sidebar-container,
+        #sidebar-launcher-splitter {
+            display: none !important;
+        }
+
+        /* Sidebar is gone, so give the content frame a right gutter too. */
+        #tabbrowser-tabbox {
+            margin-right: var(--edge-gutter) !important;
+        }
     }
 }
