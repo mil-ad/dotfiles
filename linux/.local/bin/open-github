@@ -12,7 +12,7 @@
 #   open    only still-open PRs and issues               "
 #   review  only open PRs that have requested my review  "
 
-assert_installed jq rofimenu refresh-github-caches
+assert_installed jq rofimenu refresh-github-caches wl-copy paste-clipboard-content
 
 repos_cache="$HOME/.cache/github_repos"
 pr_or_issue_cache="$HOME/.cache/github_pr_or_issue"
@@ -106,11 +106,14 @@ function load_mode {
 
 { [ ! -e "$repos_cache" ] || [ ! -e "$pr_or_issue_cache" ]; } && refresh-github-caches
 
-# Show the menu. Tab cycles the mode (rofi exits 11 for kb-custom-2) and Ctrl-r
-# forces a refresh and reopens (exits 10 for kb-custom-1) — handy right after
-# creating a repo/PR/issue that isn't cached yet. Both reshow in the current
-# mode. Tab is Rofi's default kb-element-next, so we clear that binding first
-# (per-invocation, so other menus keep it) to free the key. `-format i` returns
+# Show the menu. Enter opens the selection in the browser; Shift-Enter instead
+# copies its URL and pastes it into the focused window (rofi exits 12 for
+# kb-custom-3; Shift+Return is rofi's default kb-accept-alt, so that's cleared
+# too). Tab cycles the mode (rofi exits 11 for kb-custom-2) and Ctrl-r forces a
+# refresh and reopens (exits 10 for kb-custom-1) — handy right after creating a
+# repo/PR/issue that isn't cached yet. Both reshow in the current mode. Tab is
+# Rofi's default kb-element-next, so we clear that binding first (per-invocation,
+# so other menus keep it) to free the key. `-format i` returns
 # the row index straight into the `rows` array; we feed rofi only the display
 # column (cut -f2-). Every mode shares one look (markup rows, 75% width) so the
 # window doesn't jump around when cycling. Passing -p also flips the rofimenu
@@ -121,12 +124,19 @@ while true; do
         | rofimenu -format i -markup-rows \
             -kb-custom-1 'Control+r' \
             -kb-element-next '' -kb-custom-2 'Tab' \
+            -kb-accept-alt '' -kb-custom-3 'Shift+Return' \
             -p "$label" \
             -theme-str 'window { width: 75%; }')
-    case $? in
-        0)  if [ -n "$selected_idx" ] && [ "$selected_idx" -ge 0 ]; then
+    status=$?
+    case $status in
+        0|12)
+            if [ -n "$selected_idx" ] && [ "$selected_idx" -ge 0 ]; then
                 url="${rows[$selected_idx]%%$'\t'*}"
-                [ -n "$url" ] && xdg-open "$url"
+                if [ "$status" -eq 12 ]; then
+                    [ -n "$url" ] && printf %s "$url" | wl-copy && paste-clipboard-content
+                else
+                    [ -n "$url" ] && xdg-open "$url"
+                fi
             fi
             break ;;
         10) refresh_with_feedback ;;                              # rebuild from the fresh cache and reshow
