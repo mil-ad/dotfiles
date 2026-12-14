@@ -177,7 +177,7 @@
       }
     },
     "network": {
-        "interface": "w*",
+        "interface": "wl*",
         "format-wifi": "󰖩  {essid}",
         "tooltip-format": "{ipaddr} | Strength {signalStrength}% | 󰇚 {bandwidthDownBits} | 󰕒 {bandwidthUpBits}",
         "on-click": "rfkill toggle wifi",
