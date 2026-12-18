@@ -1,6 +1,7 @@
 // documentation: https://zed.dev/docs/configuring-zed
 {
   "diff_view_style": "unified",
+  "default_open_behavior": "new_window",
   "cli_default_open_behavior": "new_window",
   "use_system_path_prompts": true,
   "when_closing_with_no_tabs": "keep_window_open",
@@ -43,10 +44,10 @@
   },
   "auto_update": true,
   "project_panel": {
+    "folder_indicator": "chevron",
     "dock": "left",
     "starts_open": false,
     "git_status": true,
-    "folder_icons": false,
     "file_icons": true,
     "hide_gitignore": false,
   },
