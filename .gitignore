@@ -1,5 +1,6 @@
 *private*
-*cache*
+__pycache__/
+*.cache
 .DS_Store
 *.swp
 
@@ -20,6 +21,4 @@ sublime-text-3/User/SBSCompareTheme.hidden-tmTheme
 
 linux/.fonts/**/.uuid
 
-!linux/.config/systemd/user/refresh-gh-cache*
-!common/.local/bin/refresh-github-caches
 .aider*
