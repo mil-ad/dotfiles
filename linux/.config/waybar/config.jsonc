@@ -244,17 +244,18 @@
         // "exec": "$HOME/.config/waybar/mediaplayer.py --player spotify 2> /dev/null" // Filter player based on name
     },
     "custom/airpods": {
-        "exec": "budsctl status | jq -c '{class: .state, alt: .state, text: .state}'",
+        // --follow prints a line on every BlueZ change, so no polling.
+        "exec": "budsctl status --follow | jq --unbuffered -c '{class: .state, alt: .state, text: .state, tooltip: \"\\(.name // \"no device\"): \\(.state)\"}'",
         "return-type": "json",
+        "restart-interval": 5, // respawn if budsctl exits (e.g. bluetoothd not up yet)
         "format": "{icon}",
         "format-icons": {
             "connected": "󰂱",
-            "connecting": "󰂯",
+            "connecting": "󰂴", // unblocked: will grab the buds when they're in range
             "blocked": "󰂯",
             "disabled": "󰂲",
         },
-        "on-click": "budsctl-toggle",
-        "interval": 2
+        "on-click": "budsctl-toggle"
     },
     "custom/mullvad": {
         "exec": "$HOME/.local/bin/wireguard-waybar-module",

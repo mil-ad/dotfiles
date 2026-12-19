@@ -2,11 +2,11 @@
 
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/budsctl/devices.json"
 
-state=$(budsctl status | jq -r '.state')
+read -r state device < <(budsctl status | jq -r '"\(.state) \(.device)"')
 
-# If connected, just disconnect.
+# If in use (connected, or unblocked and waiting to connect), block it.
 if [[ "$state" == "connected" || "$state" == "connecting" ]]; then
-    budsctl toggle "$(budsctl status | jq -r '.device')"
+    budsctl toggle "$device"
     exit 0
 fi
 
