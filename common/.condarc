@@ -1,8 +1,0 @@
-channel_priority: strict
-channels:
-  - conda-forge
-  - defaults
-ssl_verify: true
-
-changeps1: false
-auto_activate_base: false
