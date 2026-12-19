@@ -25,8 +25,6 @@
     clean = git-lfs clean -- %f
     smudge = git-lfs smudge -- %f
     process = git-lfs filter-process
-[merge]
-    conflictstyle = diff3
 [alias]
     stash-everything = stash --include-untracked
     wdiff = diff --color-words
@@ -50,6 +48,12 @@
     helper = cache --timeout=36000
 [pull]
     rebase = true
+[fetch]
+    prune = true
+[rerere]
+    enabled = true
+[branch]
+    sort = -committerdate
 [init]
     defaultBranch = main
 [include]
@@ -70,3 +74,9 @@
 	path = git-xet
 	args = transfer
 	concurrent = true
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
