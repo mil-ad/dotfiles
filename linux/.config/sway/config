@@ -1,5 +1,237 @@
 include /etc/sway/config.d/*
-include ~/.config/i3/config
+
+# Mod4=<Super>
+set $mod Mod4
+
+workspace 1 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 2 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 3 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 4 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 5 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 6 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 7 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 8 output 'LG Electronics LG SDQHD 203NTBKCY173' 'Dell Inc. DELL S2725QC F8JPS84' eDP-1 DP-virtDown WL-1
+workspace 9 output DP-virtUp WL-2 DP-1 DP-2 DP-3 DP-4 HDMI-1 HDMI-2 HDMI-3 HDMI-4 eDP-1
+
+# repeating a workspace switch command should switch back to the prior workspace
+workspace_auto_back_and_forth yes
+
+default_orientation auto
+popup_during_fullscreen smart
+focus_on_window_activation smart
+
+# Use Mouse+$mod to drag floating windows
+floating_modifier $mod
+
+focus_follows_mouse yes
+# floating_maximum_size 2560 x 1440
+
+default_border pixel 1
+titlebar_border_thickness 1
+default_floating_border pixel 2
+hide_edge_borders --i3 none
+
+# Disable gaps and borders when there's only one container
+smart_gaps on
+smart_borders on
+gaps inner 4
+gaps outer -1
+# bottom gap could be useful when using floating polybar
+# gaps bottom 35
+
+title_align left
+for_window [all] title_format %title
+# for_window [all] title_window_icon padding 5px
+for_window [app_id="kitty"] title_format "󰆍 "
+for_window [app_id="kitty-app"] title_format %title
+
+set $font_family Berkeley Mono SemiCondensed Medium
+font pango:$font_family 8
+
+for_window [urgent=latest] focus
+
+##########################################
+# Internal Keybindings
+##########################################
+bindsym $mod+1 workspace 1
+bindsym $mod+2 workspace 2
+bindsym $mod+3 workspace 3
+bindsym $mod+4 workspace 4
+bindsym $mod+5 workspace 5
+bindsym $mod+6 workspace 6
+bindsym $mod+7 workspace 7
+bindsym $mod+8 workspace 8
+bindsym $mod+9 workspace 9
+
+bindsym $mod+Shift+1 move container to workspace 1; workspace 1
+bindsym $mod+Shift+2 move container to workspace 2; workspace 2
+bindsym $mod+Shift+3 move container to workspace 3; workspace 3
+bindsym $mod+Shift+4 move container to workspace 4; workspace 4
+bindsym $mod+Shift+5 move container to workspace 5; workspace 5
+bindsym $mod+Shift+6 move container to workspace 6; workspace 6
+bindsym $mod+Shift+7 move container to workspace 7; workspace 7
+bindsym $mod+Shift+8 move container to workspace 8; workspace 8
+bindsym $mod+Shift+9 move container to workspace 9; workspace 9
+
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+bindsym $mod+Shift+Ctrl+Right move workspace to output right
+bindsym $mod+Shift+Ctrl+Left move workspace to output left
+bindsym $mod+Shift+Ctrl+Up move workspace to output up
+bindsym $mod+Shift+Ctrl+Down move workspace to output down
+
+bindsym $mod+bracketleft workspace back_and_forth
+bindsym $mod+Shift+bracketleft move container to workspace back_and_forth; workspace back_and_forth
+
+bindsym $mod+minus split vertical;
+bindsym $mod+backslash split horizontal;
+
+bindsym $mod+w layout toggle splitv splith tabbed stacking
+
+bindsym $mod+a focus parent
+bindsym $mod+m move scratchpad
+bindsym $mod+Tab scratchpad show
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+q kill
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+Shift+s sticky toggle
+
+bindsym $mod+plus gaps inner current plus 5; gaps outer current plus 5
+bindsym $mod+Shift+minus gaps inner current minus 5; gaps outer current minus 5
+bindsym $mod+Shift+0 gaps inner current set 8; gaps outer current set -2
+
+# Resize window (you can also use the mouse for that)
+# TODO
+#bindsym $mod+minus mode "resize"
+mode "resize" {
+    bindsym Left resize shrink width 10 px or 10 ppt
+    bindsym Down resize grow height 10 px or 10 ppt
+    bindsym Up resize shrink height 10 px or 10 ppt
+    bindsym Right resize grow width 10 px or 10 ppt
+
+    bindsym Return mode "default"
+    bindsym Escape mod--releasee "default"
+}
+
+##########################################
+# External Keybindings
+##########################################
+bindsym --no-repeat $mod+Return exec kitty --single-instance
+bindsym --no-repeat $mod+Shift+Return exec thunar
+bindsym --no-repeat $mod+space exec ~/.local/bin/winmenu
+bindsym --no-repeat $mod+s exec ~/.local/bin/enter-snippet $HOME/.scripts/snippets.yml
+bindsym --no-repeat $mod+comma exec ~/.local/bin/rename-sway-container
+bindsym --no-repeat $mod+0 exec ~/.local/bin/sysmenu
+bindsym --no-repeat $mod+b exec ~/.local/bin/open_bookmark
+bindsym --no-repeat $mod+Shift+b exec ~/.local/bin/add-bookmark-menu $HOME/.scripts/bookmarks.json
+bindsym --no-repeat $mod+d exec ~/.local/bin/dmenu_run
+bindsym --no-repeat $mod+Shift+d exec env KITTY_EXTRA_OPTS="-o font_size=9" ~/.local/bin/kitty-app gh dash
+bindsym --no-repeat $mod+e exec ~/.local/bin/enter-emoji
+bindsym --no-repeat $mod+g exec env KITTY_EXTRA_OPTS="-o font_size=10" ~/.local/bin/kitty-app mods -i --delete-older-than 4w
+bindsym --no-repeat $mod+Shift+g exec env KITTY_EXTRA_OPTS="-o font_size=9" ~/.local/bin/kitty-app mods -i --continue-last
+bindsym --no-repeat $mod+i exec ~/.local/bin/search
+bindsym --no-repeat $mod+u exec ~/.local/bin/openurl
+bindsym --no-repeat $mod+o exec ~/.local/bin/open-file --days 6
+bindsym --no-repeat $mod+p exec ~/.local/bin/open_paper
+bindsym --no-repeat $mod+v exec ~/.local/bin/clipmenu
+bindsym --no-repeat $mod+r exec  ~/.local/bin/open-github repos
+bindsym --no-repeat $mod+t exec  ~/.local/bin/add-todoist-task
+bindsym --no-repeat $mod+Shift+r exec  ~/.local/bin/open-github all
+bindsym --no-repeat $mod+Shift+t exec  ~/.local/bin/review-todoist-tasks
+bindsym --no-repeat $mod+Shift+o exec ~/.local/bin/open-file
+bindsym --no-repeat $mod+Ctrl+p exec ~/.local/bin/open_paper_no_annotations
+bindsym --no-repeat $mod+z exec slurp | grim -g - - | wl-copy -t image/png
+bindsym --no-repeat $mod+Shift+z exec slurp | grim -g - "$HOME/Pictures/screenshot-$(date +%F_%T).png" && notify-send "📸 Screenshot region saved to ${HOME}/Pictures"
+bindsym $mod+bracketright exec voxtype record start
+bindsym --release $mod+bracketright exec voxtype record stop
+
+
+##########################################
+# Colours
+##########################################
+# Colours from Gruvbox (Dark mode palette): https://github.com/morhetz/gruvbox#dark-mode-1
+set $red #cc241d
+set $green #98971a
+set $yellow #d79921
+set $blue #458588
+set $purple #b16286
+set $aqua #689d68
+set $grey #928374
+set $darkgray #1d2021
+set $white #f9f5d7
+set $bg #282828
+set $bg0 #282828
+set $fg4 #a89984
+
+set $bright_red #fb4934
+set $bright_green #b8bb26
+set $bright_yellow #fabd2f
+set $bright_blue #83a598
+set $bright_purple #d3869b
+set $bright_aqua #8ec07c
+set $bright_orange #fe8019
+
+# class                     border          backgr          text            indicator       child_border
+client.background                           #2B2C2B
+client.focused              $yellow         $yellow         $darkgray       $aqua           $yellow
+client.focused_tab_title    $yellow         $yellow         $darkgray       $aqua           $yellow
+client.focused_inactive     $darkgray       $darkgray       $yellow         $darkgray       $bg0
+client.unfocused            $yellow         $darkgray       $yellow         $darkgray       $bg0
+client.urgent               $bright_red     $bright_red     $white          $bright_red     $bright_red
+client.placeholder          #000000         #0c0c0c         #ffffff         #000000
+
+##########################################
+#         Application-specific
+##########################################
+assign [app_id="Slack"] 4
+assign [title="Telegram"] 4
+assign [app_id="Roam Research"] 8
+
+for_window [title="Telegram"] layout tabbed
+for_window [title="Signal"] layout tabbed
+for_window [app_id="Slack"] layout tabbed
+for_window [app_id="dev.zed.Zed"] layout tabbed
+
+# for_window [all] title_window_icon padding 5px
+# for_window [app_id="org.mozilla.firefox" title="^\[Presenter view\].*Mozilla Firefox$"] floating enable
+for_window [app_id="1password"] floating enable, resize set 75ppt 50 ppt
+for_window [app_id="kitty-app"] floating enable, resize set 75 ppt 45 ppt, move position center, border pixel 1
+for_window [app_id="fzfmenu"] floating enable, resize set 65 ppt 50 ppt, move position center, border pixel 2
+for_window [app_id="waypaper"] floating enable, move position center
+for_window [app_id="firefox" title="^Picture-in-Picture$"] {
+    border none
+    floating enable
+    sticky enable
+    resize set width 18 ppt height 9 ppt
+    move position 80 ppt 90 ppt
+}
+# for_window [title="Zed — Settings"] floating enable
+for_window [app_id="Roam Research"] layout tabbed
+for_window [app_id="1Password"] floating enable
+for_window [title="UxPlay"] floating enable
+for_window [app_id="qt5ct"] floating enable sticky enable border normal
+for_window [app_id="Zoom Workplace"] floating enable, move position center
+
+for_window [app_id="chrome-yahoo.com__-Default"] title_format "ChatGPT"
+
 
 seat seat0 xcursor_theme "Adwaita" 24
 
@@ -30,9 +262,14 @@ bindsym XF86MonBrightnessDown exec brightnessctl set 1%-
 
 # This is sometimes useful when I disconnect the laptop from the dock and it gets
 # confused about connected displays' CRTs
-bindsym XF86Display exec \
-    swaymsg "output * dpms on" && \
+# --locked so it also works when waking into swaylock. Cycling eDP-1 forces a
+# full modeset, which recovers a black internal panel after the dock vanished
+# during suspend.
+bindsym --locked XF86Display exec \
+    swaymsg "output * power on" && \
+    swaymsg "output eDP-1 disable" && \
     sleep 1 && \
+    swaymsg "output eDP-1 enable" && \
     kanshictl reload
 
 ##########################################
