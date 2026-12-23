@@ -40,6 +40,8 @@ required=(
     unzip xz-utils build-essential software-properties-common
     ripgrep fd-find bat tree jq less rsync htop vim locales
     openssh-client
+    # Used by yazi for file-type detection and archive previews.
+    file p7zip-full
     # Terminfo for kitty (tmux's default-terminal) and many others.
     kitty-terminfo ncurses-term
 )
@@ -70,8 +72,6 @@ fi
 # Debian/Ubuntu rename these binaries to avoid clashes.
 command -v fdfind &>/dev/null && ln -sf "$(command -v fdfind)" "$BIN_DIR/fd"
 command -v batcat &>/dev/null && ln -sf "$(command -v batcat)" "$BIN_DIR/bat"
-
-git lfs install --skip-repo >/dev/null
 
 # --- Locale ---------------------------------------------------------------------
 
@@ -107,16 +107,46 @@ if ! command -v uv &>/dev/null; then
     curl -fsSL https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
 fi
 
+# yazi (+ its `ya` package manager): not in apt. The musl build is static, so it
+# runs regardless of the release's glibc version.
+if ! command -v yazi &>/dev/null; then
+    log "Installing latest yazi"
+    case "$ARCH" in
+        amd64) triple=x86_64-unknown-linux-musl ;;
+        arm64) triple=aarch64-unknown-linux-musl ;;
+    esac
+    tmp="$(mktemp -d)"
+    curl -fsSL -o "$tmp/yazi.zip" \
+        "https://github.com/sxyazi/yazi/releases/latest/download/yazi-${triple}.zip"
+    unzip -q "$tmp/yazi.zip" -d "$tmp"
+    install -m 755 "$tmp/yazi-${triple}/yazi" "$tmp/yazi-${triple}/ya" "$BIN_DIR/"
+    rm -rf "$tmp"
+fi
+
 # --- Prepare $HOME for stow -----------------------------------------------------
 
-# Stock files that would make stow refuse to link over them.
+# Stock files that would make stow refuse to link over them. Symlinks (i.e.
+# already stowed) are left alone, and an existing backup is never overwritten.
 for f in .bashrc .zshrc .tmux.conf .vimrc; do
     if [[ -f "$HOME/$f" && ! -L "$HOME/$f" ]]; then
-        log "Backing up ~/$f to ~/$f.pre-dotfiles"
-        mv "$HOME/$f" "$HOME/$f.pre-dotfiles"
+        backup="$HOME/$f.pre-dotfiles"
+        [[ -e "$backup" ]] && backup="$backup.$(date +%Y%m%d%H%M%S)"
+        log "Backing up ~/$f to ~${backup#"$HOME"}"
+        mv "$HOME/$f" "$backup"
     fi
 done
 
 mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
-log "Done. Clone the dotfiles into ~/.dotfiles and run ./install."
+# --- yazi plugins and flavors ---------------------------------------------------
+
+# These are listed in yazi/package.toml, which only exists once the dotfiles are
+# stowed, so this step does nothing on the first run.
+if [[ -f "$HOME/.config/yazi/package.toml" ]]; then
+    log "Installing yazi plugins and flavors"
+    ya pkg install
+    log "Done."
+else
+    log "Done. Clone the dotfiles into ~/.dotfiles, run ./install, then re-run"
+    log "this script to install the yazi plugins and flavors."
+fi
