@@ -7,8 +7,8 @@ fi
 
 bookmarks_file="$1"
 
-if [ ! -e "$bookmarks_file" ]; then
-    touch "$bookmarks_file"
+if [ ! -s "$bookmarks_file" ]; then
+    echo '{"bookmarks": []}' > "$bookmarks_file"
 fi
 
 title=$(rofimenu -l 0 -p "📌 Title") && url=$(rofimenu -l 0 -p "🔗 URL") || exit 1
@@ -18,7 +18,13 @@ if [ -z "$title" ] || [ -z "$url" ]; then
     exit 1
 fi
 
-jq --arg title "$title" --arg url "$url" '.bookmarks += [{"name": $title, "url": $url}]' "$bookmarks_file" > "$bookmarks_file.tmp"
-mv "$bookmarks_file.tmp" "$bookmarks_file"
+if jq --arg title "$title" --arg url "$url" '.bookmarks += [{"name": $title, "url": $url}]' "$bookmarks_file" > "$bookmarks_file.tmp"; then
+    mv "$bookmarks_file.tmp" "$bookmarks_file"
+    notify-send "📌 Bookmark added" "$title"$'\n'"$url"
+else
+    rm -f "$bookmarks_file.tmp"
+    notify-send -u critical "Failed to add bookmark" "$title"
+    exit 1
+fi
 
 exit 0
