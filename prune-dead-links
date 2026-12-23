@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+#
+# Remove dangling symlinks in $HOME left behind by stow after files were
+# deleted from this repo, plus any directories that end up empty as a result.
+
+set -euo pipefail
+
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_NAME="$(basename "$DOTFILES_DIR")"
+
+# Broken symlinks whose target points into the dotfiles directory.
+links=()
+while IFS= read -r l; do
+    [[ -e "$l" ]] || links+=("$l")
+done < <(
+    find "$HOME" -xdev \
+        \( -path "$DOTFILES_DIR" -o -path "$HOME/.cache" \) -prune \
+        -o -type l -lname "*${DOTFILES_NAME}/*" -print 2>/dev/null
+)
+
+if [[ ${#links[@]} -eq 0 ]]; then
+    echo "Nothing to prune."
+    exit 0
+fi
+
+# Everything that will be removed, one path per line (for membership checks).
+doomed="$(printf '%s\n' "${links[@]}")"
+
+# Ancestor directories of the links (below $HOME), deepest first.
+candidates="$(
+    for l in "${links[@]}"; do
+        d="$(dirname "$l")"
+        while [[ "$d" != "$HOME" && "$d" == "$HOME"/* ]]; do
+            echo "$d"
+            d="$(dirname "$d")"
+        done
+    done | sort -u | awk -F/ '{ print NF "\t" $0 }' | sort -rn | cut -f2-
+)"
+
+# A directory goes too if everything inside it is going.
+dirs=()
+while IFS= read -r d; do
+    [[ -n "$d" ]] || continue
+    empty=1
+    while IFS= read -r entry; do
+        if ! grep -Fxq -- "$entry" <<<"$doomed"; then
+            empty=0
+            break
+        fi
+    done < <(find "$d" -mindepth 1 -maxdepth 1)
+    if [[ $empty -eq 1 ]]; then
+        dirs+=("$d")
+        doomed+=$'\n'"$d"
+    fi
+done <<<"$candidates"
+
+echo "Broken symlinks:"
+for l in "${links[@]}"; do
+    echo "  ${l/#"$HOME"/"~"} -> $(readlink "$l")"
+done
+if [[ ${#dirs[@]} -gt 0 ]]; then
+    echo
+    echo "Directories that will be empty:"
+    for d in "${dirs[@]}"; do
+        echo "  ${d/#"$HOME"/"~"}/"
+    done
+fi
+echo
+
+read -r -p "Delete these? [y/N] " answer
+[[ "$answer" =~ ^[Yy]$ ]] || { echo "Aborted."; exit 0; }
+
+for l in "${links[@]}"; do
+    rm -v -- "$l"
+done
+# rmdir refuses non-empty directories, so this can never remove real data.
+for d in "${dirs[@]+"${dirs[@]}"}"; do
+    rmdir -v -- "$d"
+done
