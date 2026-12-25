@@ -69,6 +69,15 @@ if ! command -v hx &>/dev/null; then
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq helix
 fi
 
+# The archive's neovim is too old, so use the official stable PPA. This checks
+# for the PPA rather than for nvim, so an existing archive install gets upgraded.
+if ! grep -rqs 'neovim-ppa/stable' /etc/apt/sources.list /etc/apt/sources.list.d/; then
+    log "Installing neovim from PPA"
+    sudo add-apt-repository -y ppa:neovim-ppa/stable
+    sudo apt-get update -qq
+fi
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq neovim
+
 # Debian/Ubuntu rename these binaries to avoid clashes.
 command -v fdfind &>/dev/null && ln -sf "$(command -v fdfind)" "$BIN_DIR/fd"
 command -v batcat &>/dev/null && ln -sf "$(command -v batcat)" "$BIN_DIR/bat"
