@@ -126,6 +126,21 @@ if [[ ! -x "$BIN_DIR/nvim" ]]; then
     ln -sf "$nvim_dir/bin/nvim" "$BIN_DIR/nvim"
 fi
 
+# tree-sitter CLI: nvim-treesitter uses it to build parsers. The apt version
+# (if any) is too old.
+if [[ ! -x "$BIN_DIR/tree-sitter" ]]; then
+    log "Installing latest tree-sitter CLI"
+    case "$ARCH" in
+        amd64) ts_arch=x64 ;;
+        arm64) ts_arch=arm64 ;;
+    esac
+    tmp="$(mktemp -d)"
+    curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-${ts_arch}.gz" |
+        gunzip >"$tmp/tree-sitter"
+    install -m 755 "$tmp/tree-sitter" "$BIN_DIR/tree-sitter"
+    rm -rf "$tmp"
+fi
+
 # yazi (+ its `ya` package manager): not in apt. The musl build is static, so it
 # runs regardless of the release's glibc version.
 if ! command -v yazi &>/dev/null; then
