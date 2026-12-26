@@ -26,6 +26,6 @@ export QT_AUTO_SCREEN_SCALE_FACTOR=1
 
 [ -e $HOME/.zprofile_local ] && source $HOME/.zprofile_local
 
-if [ -z "${WAYLAND_DISPLAY}" ] && [ "${XDG_VTNR}" -eq 1 ]; then
+if [ -z "${WAYLAND_DISPLAY}" ] && [ "${XDG_VTNR}" = 1 ] && command -v sway >/dev/null; then
   exec sway
 fi
